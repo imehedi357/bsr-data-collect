@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
 import { auth } from '../firebase/config';
+import { useRouter } from 'next/navigation';
 
 const AuthContext = createContext({});
 
@@ -39,10 +40,11 @@ export const AuthContextProvider = ({ children }) => {
       throw error;
     }
   };
-
+  const router = useRouter();
   const logout = async () => {
-    setUser(null);
-    await signOut(auth);
+    // setUser(null);
+    // await signOut(auth);
+    router.push('/');
   };
 
   return (

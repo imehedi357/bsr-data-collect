@@ -1,15 +1,18 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { signIn } from 'next-auth/react';
+// import { signIn } from 'next-auth/react';
 import { FcGoogle } from 'react-icons/fc';
 import { HiMicrophone } from 'react-icons/hi';
 import { BsTranslate } from 'react-icons/bs';
 import { RiSoundModuleLine } from 'react-icons/ri';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
+  const router = useRouter();
   const handleSignIn = () => {
-    signIn('google', { callbackUrl: '/record' });
+    // signIn('google', { callbackUrl: '/record' });
+    router.push('/record');
   };
 
   const features = [
