@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuth } from '../../context/AuthContext';
+// import { useAuth } from '../../context/AuthContext';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 import { HiMicrophone } from 'react-icons/hi';
 
 export default function Header() {
-  const { logout } = useAuth();
+  // const { logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 

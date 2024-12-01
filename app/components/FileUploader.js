@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { Card, CardBody, Button } from '@nextui-org/react';
 import { motion } from 'framer-motion';
 import { IoCloseCircle } from 'react-icons/io5';
-import { storage } from '../../firebase/config';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+// import { storage } from '../../firebase/config';
+// import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export default function FileUploader() {
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -25,15 +25,15 @@ export default function FileUploader() {
 
     setUploading(true);
     try {
-      const uploadPromises = selectedFiles.map(async (file) => {
-        const storageRef = ref(storage, `uploads/${file.name}`);
-        const snapshot = await uploadBytes(storageRef, file);
-        const downloadURL = await getDownloadURL(snapshot.ref);
-        return downloadURL;
-      });
+      // const uploadPromises = selectedFiles.map(async (file) => {
+      //   const storageRef = ref(storage, `uploads/${file.name}`);
+      //   const snapshot = await uploadBytes(storageRef, file);
+      //   const downloadURL = await getDownloadURL(snapshot.ref);
+      //   return downloadURL;
+      // });
 
-      const urls = await Promise.all(uploadPromises);
-      console.log('Files uploaded successfully:', urls);
+      // const urls = await Promise.all(uploadPromises);
+      // console.log('Files uploaded successfully:', urls);
       setSelectedFiles([]);
     } catch (error) {
       console.error('Error uploading files:', error);

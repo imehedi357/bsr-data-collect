@@ -4,8 +4,8 @@ import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardBody, Button } from '@nextui-org/react';
 import { FaMicrophone, FaStop, FaPause, FaPlay, FaSave, FaTrash } from 'react-icons/fa';
-import { storage, db } from '../../firebase/config';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+// import { storage, db } from '../../firebase/config';
+// import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 export default function AudioRecorder() {
@@ -87,18 +87,18 @@ export default function AudioRecorder() {
 
     setUploading(true);
     try {
-      const filename = `recording_${Date.now()}.wav`;
-      const storageRef = ref(storage, `recordings/${filename}`);
-      const snapshot = await uploadBytes(storageRef, blob);
-      const downloadURL = await getDownloadURL(snapshot.ref);
+      // const filename = `recording_${Date.now()}.wav`;
+      // const storageRef = ref(storage, `recordings/${filename}`);
+      // const snapshot = await uploadBytes(storageRef, blob);
+      // const downloadURL = await getDownloadURL(snapshot.ref);
 
-      await addDoc(collection(db, 'recordings'), {
-        url: downloadURL,
-        filename,
-        createdAt: serverTimestamp(),
-      });
+      // await addDoc(collection(db, 'recordings'), {
+      //   url: downloadURL,
+      //   filename,
+      //   createdAt: serverTimestamp(),
+      // });
 
-      setAudioURL('');
+      // setAudioURL('');
       setUploading(false);
     } catch (error) {
       console.error('Error uploading audio:', error);
