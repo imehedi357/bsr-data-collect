@@ -100,7 +100,7 @@ export default function FileUploader() {
           <div className="flex justify-end">
             <button
               onClick={uploadFiles}
-              className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded transition-colors disabled:bg-gray-300 disabled:text-gray-700 disabled:cursor-not-allowed"
               disabled={uploading || selectedFiles.length === 0}
             >
               {uploading ? 'Uploading...' : 'Upload Files'}
