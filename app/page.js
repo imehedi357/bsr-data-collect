@@ -1,36 +1,39 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
+import { motion } from "framer-motion";
 // import { signIn } from 'next-auth/react';
-import { FcGoogle } from 'react-icons/fc';
-import { HiMicrophone } from 'react-icons/hi';
-import { BsTranslate } from 'react-icons/bs';
-import { RiSoundModuleLine } from 'react-icons/ri';
-import { useRouter } from 'next/navigation';
+import { useRouter } from "next/navigation";
+import { BsTranslate } from "react-icons/bs";
+import { FcGoogle } from "react-icons/fc";
+import { HiMicrophone } from "react-icons/hi";
+import { RiSoundModuleLine } from "react-icons/ri";
 
 export default function Home() {
   const router = useRouter();
   const handleSignIn = () => {
     // signIn('google', { callbackUrl: '/record' });
-    router.push('/record');
+    router.push("/record");
   };
 
   const features = [
     {
       icon: <HiMicrophone className="w-8 h-8 text-blue-500" />,
       title: "High-Quality Recording",
-      description: "Record crystal-clear audio with our advanced recording system"
+      description:
+        "Record crystal-clear audio with our advanced recording system",
     },
     {
       icon: <BsTranslate className="w-8 h-8 text-purple-500" />,
       title: "Bangla Support",
-      description: "Full support for Bangla language transcription and processing"
+      description:
+        "Full support for Bangla language transcription and processing",
     },
     {
       icon: <RiSoundModuleLine className="w-8 h-8 text-indigo-500" />,
       title: "Audio Processing",
-      description: "Advanced audio processing for optimal transcription results"
-    }
+      description:
+        "Advanced audio processing for optimal transcription results",
+    },
   ];
 
   return (
@@ -53,11 +56,12 @@ export default function Home() {
               Welcome to the Bangla Transcription Data Collection
             </h1>
             <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Help us improve Bangla speech recognition by contributing your voice recordings
+              Help us improve Bangla speech recognition by contributing your
+              voice recordings
             </p>
           </motion.div>
 
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3, duration: 0.5 }}

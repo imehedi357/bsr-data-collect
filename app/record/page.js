@@ -1,15 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button, Card, CardBody } from '@nextui-org/react';
+import { Card, CardBody } from '@nextui-org/react';
 import { motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 // import { useAuth } from '../../context/AuthContext';
 // import { storage, db } from '../../firebase/config';
 // import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 // import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { FaMicrophone, FaStop, FaPause, FaPlay, FaUpload } from 'react-icons/fa';
-import Header from '../components/Header';
 import AudioRecorder from '../components/AudioRecorder';
 import FileUploader from '../components/FileUploader';
 
