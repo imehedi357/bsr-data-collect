@@ -1,6 +1,7 @@
 "use client";
 
 import { Inter } from "next/font/google";
+import { Toaster } from "react-hot-toast";
 import Header from "./components/Header";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }) {
             {children}
           </Providers>
         </main>
+        <Toaster />
       </body>
     </html>
   );

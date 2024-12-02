@@ -1,8 +1,10 @@
 "use client";
 
+import { useAuth } from "@/context/AuthContext";
 import { motion } from "framer-motion";
-// import { signIn } from 'next-auth/react';
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { BsTranslate } from "react-icons/bs";
 import { FcGoogle } from "react-icons/fc";
 import { HiMicrophone } from "react-icons/hi";
@@ -10,9 +12,17 @@ import { RiSoundModuleLine } from "react-icons/ri";
 
 export default function Home() {
   const router = useRouter();
-  const handleSignIn = () => {
-    // signIn('google', { callbackUrl: '/record' });
-    router.push("/record");
+  const { googleSignIn, user } = useAuth();
+  const handleSignIn = async () => {
+    try {
+      await googleSignIn("google", { callbackUrl: "/record" });
+      router.push("/record");
+      toast.success("Signed in successfully");
+    } catch (error) {
+      console.error("Error signing in with Google:", error);
+      toast.error("Error signing in with Google");
+      throw error;
+    }
   };
 
   const features = [
@@ -67,14 +77,58 @@ export default function Home() {
             transition={{ delay: 0.3, duration: 0.5 }}
             className="mt-12"
           >
-            <button
-              onClick={handleSignIn}
-              className="group relative inline-flex items-center justify-center px-8 py-3 text-lg font-medium text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-full overflow-hidden shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-            >
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out" />
-              <FcGoogle className="w-6 h-6 mr-3" />
-              <span className="relative">Sign in with Google</span>
-            </button>
+            {!user ? (
+              <button
+                onClick={handleSignIn}
+                className="group relative inline-flex items-center justify-center px-8 py-3 text-lg font-medium text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-full overflow-hidden shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+              >
+                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out" />
+                <FcGoogle className="w-6 h-6 mr-3" />
+                <span className="relative">Sign in with Google</span>
+              </button>
+            ) : (
+              <div className="space-y-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex flex-col items-center space-y-4"
+                >
+                  <Image
+                    src={user.photoURL}
+                    alt="Profile"
+                    width={80}
+                    height={80}
+                    className="rounded-full border-4 border-blue-500/20"
+                  />
+                  <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200">
+                    Welcome back, {user.displayName}!
+                  </h2>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="flex justify-center space-x-4"
+                >
+                  <button
+                    onClick={() => router.push("/record")}
+                    className="group relative inline-flex items-center justify-center px-6 py-3 text-lg font-medium text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-full overflow-hidden shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                  >
+                    <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out" />
+                    <HiMicrophone className="w-6 h-6 mr-2" />
+                    <span className="relative">Start Recording</span>
+                  </button>
+                  <button
+                    onClick={() => router.push("/library")}
+                    className="group relative inline-flex items-center justify-center px-6 py-3 text-lg font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-full overflow-hidden shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                  >
+                    <div className="absolute inset-0 w-full h-full bg-gray-100 dark:bg-gray-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out" />
+                    <RiSoundModuleLine className="w-6 h-6 mr-2" />
+                    <span className="relative">View Library</span>
+                  </button>
+                </motion.div>
+              </div>
+            )}
           </motion.div>
         </div>
 

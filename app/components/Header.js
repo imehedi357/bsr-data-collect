@@ -1,32 +1,60 @@
 "use client";
 
-// import { useAuth } from '../../context/AuthContext';
+import { useAuth } from "@/context/AuthContext";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
+import { CgProfile } from "react-icons/cg";
+import { FiLogOut } from "react-icons/fi";
 import { HiMenu, HiMicrophone, HiX } from "react-icons/hi";
 
 export default function Header() {
-  // const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogout = async () => {
     try {
-      // await logout();
+      await logout();
       router.push("/");
     } catch (error) {
       console.error("Error logging out:", error);
+      toast.error("Error logging out");
     }
   };
-
-  const isActive = (path) => pathname === path;
 
   const handleNavClick = () => {
     setIsMobileMenuOpen(false);
   };
+
+  const handleRecordClick = (e) => {
+    e.preventDefault();
+    if (!user) {
+      toast.error("Please login to access the recording feature");
+      return;
+    }
+    router.push("/record");
+    handleNavClick();
+  };
+
+  const isActive = (path) => pathname === path;
 
   return (
     <div className="w-full bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
@@ -83,6 +111,7 @@ export default function Header() {
                 </Link>
                 <Link
                   href="/record"
+                  onClick={handleRecordClick}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 transform hover:scale-105 ${
                     isActive("/record")
                       ? "bg-gradient-to-r from-blue-600/20 to-purple-600/20 text-blue-600 dark:text-blue-400 shadow-lg"
@@ -104,16 +133,52 @@ export default function Header() {
               </div>
             </motion.div>
 
-            <motion.button
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-              onClick={handleLogout}
-              className="group relative inline-flex items-center justify-center px-6 pt-1 pb-2 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-rose-600 rounded-full overflow-hidden shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-            >
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-red-600 to-rose-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out" />
-              <span className="relative">Logout</span>
-            </motion.button>
+            {user && (
+              <div className="flex items-center space-x-4">
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    onClick={() => setIsProfileOpen(!isProfileOpen)}
+                    className="transform hover:scale-105 transition-transform duration-200"
+                  >
+                    {user.photoURL && (
+                      <Image
+                        src={user.photoURL}
+                        alt="Profile"
+                        width={40}
+                        height={40}
+                        className="rounded-full border-2 border-blue-500/20"
+                      />
+                    )}
+                  </button>
+
+                  {isProfileOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      className="absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-gray-800 shadow-lg ring-1 ring-black ring-opacity-5 backdrop-blur-lg backdrop-filter bg-opacity-90 dark:bg-opacity-90"
+                    >
+                      <div className="py-1">
+                        <Link
+                          href="/profile"
+                          className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-500/10 transition-colors duration-200"
+                        >
+                          <CgProfile className="mr-2 h-4 w-4" />
+                          Profile
+                        </Link>
+                        <button
+                          onClick={handleLogout}
+                          className="flex w-full items-center px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors duration-200"
+                        >
+                          <FiLogOut className="mr-2 h-4 w-4" />
+                          Logout
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Mobile menu */}
@@ -137,7 +202,7 @@ export default function Header() {
               </Link>
               <Link
                 href="/record"
-                onClick={handleNavClick}
+                onClick={handleRecordClick}
                 className={`block px-4 py-2 text-sm font-medium transition-all duration-300 ${
                   isActive("/record")
                     ? "bg-gradient-to-r from-blue-600/20 to-purple-600/20 text-blue-600 dark:text-blue-400"

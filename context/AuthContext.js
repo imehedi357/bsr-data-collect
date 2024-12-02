@@ -4,9 +4,11 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signOut,
 } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 const AuthContext = createContext({});
 
@@ -41,13 +43,15 @@ export const AuthContextProvider = ({ children }) => {
       return result;
     } catch (error) {
       console.error("Error signing in with Google:", error);
+      toast.error("Error signing in with Google");
       throw error;
     }
   };
   const router = useRouter();
+
   const logout = async () => {
-    // setUser(null);
-    // await signOut(auth);
+    setUser(null);
+    await signOut(auth);
     router.push("/");
   };
 
