@@ -1,4 +1,5 @@
 "use client";
+
 import { auth } from "@/firebase/config";
 import {
   GoogleAuthProvider,
@@ -17,16 +18,12 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        setUser({
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName,
-          photoURL: user.photoURL,
-        });
+        setUser(user);
       } else {
         setUser(null);
       }
@@ -37,9 +34,10 @@ export const AuthContextProvider = ({ children }) => {
   }, []);
 
   const googleSignIn = async () => {
-    const provider = new GoogleAuthProvider();
     try {
+      const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
+      setUser(result.user);
       return result;
     } catch (error) {
       console.error("Error signing in with Google:", error);
@@ -47,12 +45,17 @@ export const AuthContextProvider = ({ children }) => {
       throw error;
     }
   };
-  const router = useRouter();
 
   const logout = async () => {
-    setUser(null);
-    await signOut(auth);
-    router.push("/");
+    try {
+      await signOut(auth);
+      setUser(null);
+      router.push("/");
+    } catch (error) {
+      console.error("Error logging out:", error);
+      toast.error("Error logging out");
+      throw error;
+    }
   };
 
   return (

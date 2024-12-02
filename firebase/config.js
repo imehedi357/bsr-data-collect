@@ -2,26 +2,24 @@ import { getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
+
 const firebaseConfig = {
-  apiKey: "AIzaSyCJnBXsBtlRrx3Edn1Ez_ZzbkWatxBjGtI",
-  authDomain: "bsr-data-688d3.firebaseapp.com",
-  projectId: "bsr-data-688d3",
-  storageBucket: "bsr-data-688d3.firebasestorage.app",
-  messagingSenderId: "675321202027",
-  appId: "1:675321202027:web:6e8a7844e5930f5c71f82e",
-  measurementId: "G-141BBYCPDX",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase only on client side
+// Initialize Firebase
 let firebase_app =
-  typeof window !== "undefined" && getApps().length === 0
-    ? initializeApp(firebaseConfig)
-    : getApps()[0];
+  getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 
-export const db =
-  typeof window !== "undefined" ? getFirestore(firebase_app) : null;
-export const storage =
-  typeof window !== "undefined" ? getStorage(firebase_app) : null;
-export const auth =
-  typeof window !== "undefined" ? getAuth(firebase_app) : null;
-export default firebase_app;
+// Initialize services
+const auth = getAuth(firebase_app);
+const db = getFirestore(firebase_app);
+const storage = getStorage(firebase_app);
+
+export { auth, db, firebase_app as default, storage };
