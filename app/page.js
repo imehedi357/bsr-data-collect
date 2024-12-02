@@ -30,7 +30,7 @@ export default function Home() {
       icon: <HiMicrophone className="w-8 h-8 text-blue-500" />,
       title: "High-Quality Recording",
       description:
-        "Record crystal-clear audio with our advanced recording system",
+        "Record crystal-clear audio with our recording system",
     },
     {
       icon: <BsTranslate className="w-8 h-8 text-purple-500" />,
