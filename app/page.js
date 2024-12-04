@@ -66,7 +66,7 @@ export default function Home() {
               Welcome to the Bangla Transcription Data Collection
             </h1>
             <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Help us improve Bangla speech recognition by contributing your
+              Help us improve Bangla Speech Recognition by contributing your
               voice recordings
             </p>
           </motion.div>
