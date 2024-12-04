@@ -1,26 +1,31 @@
-'use client';
+"use client";
 
-import { Card, CardBody } from '@nextui-org/react';
-import { motion } from 'framer-motion';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { Card, CardBody } from "@nextui-org/react";
+import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 // import { useAuth } from '../../context/AuthContext';
 // import { storage, db } from '../../firebase/config';
 // import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 // import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import AudioRecorder from '../components/AudioRecorder';
-import FileUploader from '../components/FileUploader';
+import { useAuth } from "@/context/AuthContext";
+import { storage } from "@/firebase/config";
+import { addDoc, collection } from "firebase/firestore";
+import toast from "react-hot-toast";
+import AudioRecorder from "../components/AudioRecorder";
+import FileUploader from "../components/FileUploader";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 
 export default function RecordPage() {
-  // const { user, logout } = useAuth();
   const router = useRouter();
   const [recording, setRecording] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [audioURL, setAudioURL] = useState('');
+  const [audioURL, setAudioURL] = useState("");
   const [mediaRecorder, setMediaRecorder] = useState(null);
   const [audioChunks, setAudioChunks] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
+  const { user } = useAuth();
 
   const startRecording = async () => {
     try {
@@ -35,7 +40,7 @@ export default function RecordPage() {
       };
 
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const blob = new Blob(chunks, { type: "audio/webm" });
         const url = URL.createObjectURL(blob);
         setAudioURL(url);
       };
@@ -46,7 +51,7 @@ export default function RecordPage() {
       setRecording(true);
       setPaused(false);
     } catch (error) {
-      console.error('Error accessing microphone:', error);
+      console.error("Error accessing microphone:", error);
     }
   };
 
@@ -55,7 +60,7 @@ export default function RecordPage() {
       mediaRecorder.stop();
       setRecording(false);
       setPaused(false);
-      mediaRecorder.stream.getTracks().forEach(track => track.stop());
+      mediaRecorder.stream.getTracks().forEach((track) => track.stop());
     }
   };
 
@@ -85,7 +90,7 @@ export default function RecordPage() {
       await uploadAudio(selectedFile);
       setSelectedFile(null);
       const fileInput = document.querySelector('input[type="file"]');
-      if (fileInput) fileInput.value = '';
+      if (fileInput) fileInput.value = "";
     }
   };
 
@@ -99,17 +104,18 @@ export default function RecordPage() {
       const uploadTask = await uploadBytes(storageRef, audioBlob);
       const downloadURL = await getDownloadURL(uploadTask.ref);
 
-      await addDoc(collection(db, 'recordings'), {
+      await addDoc(collection(db, "recordings"), {
         userId: user.uid,
         userName: user.displayName,
         audioUrl: downloadURL,
         timestamp: serverTimestamp(),
       });
 
-      setAudioURL('');
+      setAudioURL("");
       setAudioChunks([]);
     } catch (error) {
-      console.error('Error uploading audio:', error);
+      console.error("Error uploading audio:", error);
+      toast.error("Error uploading audio");
     } finally {
       setUploading(false);
     }
@@ -118,9 +124,9 @@ export default function RecordPage() {
   const handleLogout = async () => {
     try {
       await logout();
-      router.push('/');
+      router.push("/");
     } catch (error) {
-      console.error('Error logging out:', error);
+      console.error("Error logging out:", error);
     }
   };
 
@@ -131,10 +137,12 @@ export default function RecordPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="max-w-4xl mx-auto"
-        >          
+        >
           <Card className="mb-8 overflow-visible">
             <CardBody className="p-6 flex flex-col items-center justify-center">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Record Audio</h2>
+              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+                Record Audio
+              </h2>
               <AudioRecorder />
             </CardBody>
           </Card>
@@ -152,7 +160,9 @@ export default function RecordPage() {
 
           <Card className="overflow-visible">
             <CardBody className="p-6 flex flex-col items-center justify-center">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Upload Audio Files</h2>
+              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+                Upload Audio Files
+              </h2>
               <FileUploader />
             </CardBody>
           </Card>

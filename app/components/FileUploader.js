@@ -1,23 +1,59 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Card, CardBody, Button } from '@nextui-org/react';
-import { motion } from 'framer-motion';
-import { IoCloseCircle } from 'react-icons/io5';
-// import { storage } from '../../firebase/config';
-// import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { useAuth } from "@/context/AuthContext";
+import { storage } from "@/firebase/config";
+import { Card, CardBody } from "@nextui-org/react";
+import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
+import { useRef, useState } from "react";
+import toast from "react-hot-toast";
+import { IoCloseCircle } from "react-icons/io5";
+import { MdCancel } from "react-icons/md";
+import { v4 } from "uuid";
 
 export default function FileUploader() {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
-
+  const [uploadProgress, setUploadProgress] = useState({});
+  const uploadTasksRef = useRef({});
+  const { user } = useAuth();
   const handleFileSelect = (event) => {
     const files = Array.from(event.target.files);
-    setSelectedFiles(prev => [...prev, ...files]);
+    setSelectedFiles((prev) => [...prev, ...files]);
+    // Initialize progress for each file
+    const newProgress = {};
+    files.forEach((file) => {
+      newProgress[file.name] = 0;
+    });
+    setUploadProgress((prev) => ({ ...prev, ...newProgress }));
   };
 
   const removeFile = (index) => {
-    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+    const fileToRemove = selectedFiles[index];
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
+    setUploadProgress((prev) => {
+      const newProgress = { ...prev };
+      delete newProgress[fileToRemove.name];
+      return newProgress;
+    });
+  };
+
+  const cancelUpload = (fileName) => {
+    if (uploadTasksRef.current[fileName]) {
+      uploadTasksRef.current[fileName].cancel();
+      delete uploadTasksRef.current[fileName];
+
+      // Update progress state
+      setUploadProgress((prev) => {
+        const newProgress = { ...prev };
+        delete newProgress[fileName];
+        return newProgress;
+      });
+
+      // Remove file from selected files
+      setSelectedFiles((prev) => prev.filter((file) => file.name !== fileName));
+
+      toast.success(`Cancelled upload of ${fileName}`);
+    }
   };
 
   const uploadFiles = async () => {
@@ -25,32 +61,77 @@ export default function FileUploader() {
 
     setUploading(true);
     try {
-      // const uploadPromises = selectedFiles.map(async (file) => {
-      //   const storageRef = ref(storage, `uploads/${file.name}`);
-      //   const snapshot = await uploadBytes(storageRef, file);
-      //   const downloadURL = await getDownloadURL(snapshot.ref);
-      //   return downloadURL;
-      // });
+      const uploadPromises = selectedFiles.map(async (file) => {
+        const storageRef = ref(
+          storage,
+          `recordings/${file.name + "-" + user.uid + "-" + Date.now() + v4()}`
+        );
+        const uploadTask = uploadBytesResumable(storageRef, file);
 
-      // const urls = await Promise.all(uploadPromises);
-      // console.log('Files uploaded successfully:', urls);
+        // Store upload task for potential cancellation
+        uploadTasksRef.current[file.name] = uploadTask;
+
+        // Set up progress monitoring
+        return new Promise((resolve, reject) => {
+          uploadTask.on(
+            "state_changed",
+            (snapshot) => {
+              const progress =
+                (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+              setUploadProgress((prev) => ({
+                ...prev,
+                [file.name]: progress,
+              }));
+            },
+            (error) => {
+              // Check if the error is due to cancellation
+              if (error.code === "storage/canceled") {
+                console.log("Upload was canceled");
+                resolve(null); // Resolve with null for canceled uploads
+              } else {
+                console.error("Error uploading file:", error);
+                reject(error);
+              }
+            },
+            async () => {
+              const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+              // Clean up the upload task reference
+              delete uploadTasksRef.current[file.name];
+              resolve(downloadURL);
+            }
+          );
+        });
+      });
+
+      const urls = await Promise.all(uploadPromises);
+      const successfulUploads = urls.filter((url) => url !== null);
+      console.log("Files uploaded successfully:", successfulUploads);
+
+      if (successfulUploads.length > 0) {
+        toast.success("Files uploaded successfully");
+      }
+
       setSelectedFiles([]);
+      setUploadProgress({});
+      uploadTasksRef.current = {};
     } catch (error) {
-      console.error('Error uploading files:', error);
+      console.error("Error uploading files:", error);
+      toast.error("Error uploading files");
     } finally {
       setUploading(false);
     }
   };
 
   return (
-    <Card className="w-full">
-      <CardBody className="p-6">
-        <div className="space-y-4">
-          <div className="flex items-center justify-center w-full">
+    <div className="w-full max-w-xl mx-auto">
+      <Card className="w-full">
+        <CardBody>
+          <div className="flex flex-col gap-4">
             <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600">
               <div className="flex flex-col items-center justify-center pt-5 pb-6">
                 <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                  <span className="font-semibold">Click to upload</span> or drag and drop
+                  <span className="font-semibold">Click to upload</span> or drag
+                  and drop
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Audio files (WAV, MP3, etc.)
@@ -59,55 +140,70 @@ export default function FileUploader() {
               <input
                 type="file"
                 className="hidden"
-                multiple
                 accept="audio/*"
+                multiple
                 onChange={handleFileSelect}
+                disabled={uploading}
               />
             </label>
-          </div>
 
-          {selectedFiles.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-2"
-            >
-              <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Selected Files ({selectedFiles.length}):
+            {selectedFiles.length > 0 && (
+              <div className="mt-4">
+                <h3 className="text-lg font-semibold mb-2">Selected Files:</h3>
+                <div className="space-y-3">
+                  {selectedFiles.map((file, index) => (
+                    <div
+                      key={index}
+                      className="flex flex-col gap-2 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm truncate flex-1">
+                          {file.name}
+                        </span>
+                        {uploading &&
+                        uploadProgress[file.name] > 0 &&
+                        uploadProgress[file.name] < 100 ? (
+                          <button
+                            onClick={() => cancelUpload(file.name)}
+                            className="text-red-500 hover:text-red-600 ml-2"
+                            title="Cancel Upload"
+                          >
+                            <MdCancel className="w-5 h-5" />
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => removeFile(index)}
+                            disabled={uploading}
+                            className="text-red-500 hover:text-red-600 disabled:text-gray-400 ml-2"
+                          >
+                            <IoCloseCircle className="w-5 h-5" />
+                          </button>
+                        )}
+                      </div>
+                      {uploadProgress[file.name] > 0 && (
+                        <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-600">
+                          <div
+                            className="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
+                            style={{ width: `${uploadProgress[file.name]}%` }}
+                          ></div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
-              {selectedFiles.map((file, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded-lg"
-                >
-                  <span className="text-sm text-gray-600 dark:text-gray-300 truncate">
-                    {file.name}
-                  </span>
-                  <button
-                    onClick={() => removeFile(index)}
-                    className="text-gray-500 hover:text-red-500 transition-colors"
-                  >
-                    <IoCloseCircle size={20} />
-                  </button>
-                </motion.div>
-              ))}
-            </motion.div>
-          )}
+            )}
 
-          <div className="flex justify-end">
             <button
               onClick={uploadFiles}
               className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded transition-colors disabled:bg-gray-300 disabled:text-gray-700 disabled:cursor-not-allowed"
               disabled={uploading || selectedFiles.length === 0}
             >
-              {uploading ? 'Uploading...' : 'Upload Files'}
+              {uploading ? "Uploading..." : "Upload Files"}
             </button>
           </div>
-        </div>
-      </CardBody>
-    </Card>
+        </CardBody>
+      </Card>
+    </div>
   );
 }
