@@ -61,11 +61,32 @@ export default function FileUploader() {
 
     setUploading(true);
     try {
+      const age = 24;
+      const gender = "male";
+      const district = "Sylhet";
+
+      const date = new Date();
+      const day = date.getDate();
+      const month = date.getMonth() + 1;
+      const year = date.getFullYear();
+
+      const filename = `${
+        user.uid +
+        "-" +
+        day +
+        "$" +
+        month +
+        "$" +
+        year +
+        "-" +
+        age +
+        "-" +
+        gender +
+        "-" +
+        district
+      }-${v4()}.wav`;
       const uploadPromises = selectedFiles.map(async (file) => {
-        const storageRef = ref(
-          storage,
-          `recordings/${file.name + "-" + user.uid + "-" + Date.now() + v4()}`
-        );
+        const storageRef = ref(storage, `recordings/${filename}`);
         const uploadTask = uploadBytesResumable(storageRef, file);
 
         // Store upload task for potential cancellation

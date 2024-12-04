@@ -116,7 +116,30 @@ export default function AudioRecorder() {
         type: "audio/wav",
       });
 
-      const filename = `audio-${user.uid + "-" + Date.now()}-${v4()}.wav`;
+      const age = 24;
+      const gender = "male";
+      const district = "Sylhet";
+
+      const date = new Date();
+      const day = date.getDate();
+      const month = date.getMonth() + 1;
+      const year = date.getFullYear();
+
+      const filename = `${
+        user.uid +
+        "-" +
+        day +
+        "$" +
+        month +
+        "$" +
+        year +
+        "-" +
+        age +
+        "-" +
+        gender +
+        "-" +
+        district
+      }-${v4()}.wav`;
       const storageRef = ref(storage, `recordings/${filename}`);
       const uploadTask = uploadBytesResumable(storageRef, audioFile);
 
