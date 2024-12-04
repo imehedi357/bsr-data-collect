@@ -84,7 +84,7 @@ export default function Home() {
               >
                 <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out" />
                 <FcGoogle className="w-6 h-6 mr-3" />
-                <span className="relative">Sign in with Google</span>
+                <span className="relative">Sign In with Google</span>
               </button>
             ) : (
               <div className="space-y-6">
