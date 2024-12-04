@@ -37,7 +37,18 @@ export const AuthContextProvider = ({ children }) => {
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
-      setUser(result.user);
+
+      // Wait for the auth state to update
+      await new Promise((resolve) => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+          if (user) {
+            setUser(user);
+            unsubscribe();
+            resolve();
+          }
+        });
+      });
+
       return result;
     } catch (error) {
       console.error("Error signing in with Google:", error);

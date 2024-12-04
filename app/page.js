@@ -1,6 +1,8 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
+import { db } from "@/firebase/config";
+import { doc, getDoc } from "firebase/firestore";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -15,9 +17,38 @@ export default function Home() {
   const { googleSignIn, user } = useAuth();
   const handleSignIn = async () => {
     try {
-      await googleSignIn("google", { callbackUrl: "/record" });
-      router.push("/record");
-      toast.success("Signed in successfully");
+      const { user } = await googleSignIn();
+      console.log("Signed in user:", user.uid);
+
+      // Get user data from Firestore
+      const userDoc = await getDoc(doc(db, "users", user.uid));
+      console.log("User document exists:", userDoc.exists());
+
+      if (!userDoc.exists()) {
+        router.push("/verify");
+        return;
+      }
+
+      const userData = userDoc.data();
+      console.log("User status:", userData.status);
+
+      // Check user status and redirect accordingly
+      switch (userData.status) {
+        case "approved":
+          await router.push("/record");
+          toast.success("Signed in successfully");
+          break;
+        case "submitted":
+        case "pending":
+          await router.push("/pending");
+          break;
+        case "rejected":
+          toast.error("Your account has been rejected");
+          break;
+        default:
+          console.log("No status - redirecting to verify");
+          await router.push("/verify");
+      }
     } catch (error) {
       console.error("Error signing in with Google:", error);
       toast.error("Error signing in with Google");
@@ -82,7 +113,7 @@ export default function Home() {
                 onClick={handleSignIn}
                 className="group relative inline-flex items-center justify-center px-8 py-3 text-lg font-medium text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-full overflow-hidden shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
               >
-                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out" />
+                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <FcGoogle className="w-6 h-6 mr-3" />
                 <span className="relative">Sign In with Google</span>
               </button>

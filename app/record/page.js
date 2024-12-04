@@ -1,20 +1,17 @@
 "use client";
 
+import { useAuth } from "@/context/AuthContext";
+import { db, storage } from "@/firebase/config";
+import { useStatusCheck } from "@/hooks/useStatusCheck";
 import { Card, CardBody } from "@nextui-org/react";
+import { addDoc, collection } from "firebase/firestore";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-// import { useAuth } from '../../context/AuthContext';
-// import { storage, db } from '../../firebase/config';
-// import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-// import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { useAuth } from "@/context/AuthContext";
-import { storage } from "@/firebase/config";
-import { addDoc, collection } from "firebase/firestore";
 import toast from "react-hot-toast";
 import AudioRecorder from "../components/AudioRecorder";
 import FileUploader from "../components/FileUploader";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 
 export default function RecordPage() {
   const router = useRouter();
@@ -26,6 +23,9 @@ export default function RecordPage() {
   const [uploading, setUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const { user } = useAuth();
+
+  // Check user status and handle redirects
+  useStatusCheck();
 
   const startRecording = async () => {
     try {
@@ -108,7 +108,7 @@ export default function RecordPage() {
         userId: user.uid,
         userName: user.displayName,
         audioUrl: downloadURL,
-        timestamp: serverTimestamp(),
+        timestamp: new Date().getTime(),
       });
 
       setAudioURL("");
