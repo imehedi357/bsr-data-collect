@@ -279,7 +279,7 @@ export default function AudioRecorder() {
                 {uploading && (
                   <button
                     onClick={cancelUpload}
-                    className="text-red-500 hover:text-red-600"
+                    className="text-red-500 hover:text-red-700"
                     title="Cancel Upload"
                   >
                     <MdCancel className="w-6 h-6" />
