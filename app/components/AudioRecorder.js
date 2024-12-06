@@ -108,17 +108,18 @@ export default function AudioRecorder() {
 
   const uploadAudio = async () => {
     if (!audioData) return;
-
+    let userInfo = localStorage.getItem("userInfo");
+    if (!userInfo) {
+      toast.error("User not found");
+      return;
+    }
+    userInfo = JSON.parse(userInfo);
     setUploading(true);
     try {
       // Create a File object from the audio data
       const audioFile = new File([audioData], `recording_${Date.now()}.wav`, {
         type: "audio/wav",
       });
-
-      const age = 24;
-      const gender = "male";
-      const district = "Sylhet";
 
       const date = new Date();
       const day = date.getDate();
@@ -134,11 +135,11 @@ export default function AudioRecorder() {
         "$" +
         year +
         "-" +
-        age +
+        userInfo.age +
         "-" +
-        gender +
+        userInfo.gender +
         "-" +
-        district
+        userInfo.district
       }-${v4()}.wav`;
       const storageRef = ref(storage, `recordings/${filename}`);
       const uploadTask = uploadBytesResumable(storageRef, audioFile);
