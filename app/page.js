@@ -6,6 +6,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import { BsTranslate } from "react-icons/bs";
 import { FcGoogle } from "react-icons/fc";
@@ -15,22 +16,35 @@ import { RiSoundModuleLine } from "react-icons/ri";
 export default function Home() {
   const router = useRouter();
   const { googleSignIn, user } = useAuth();
+
+  const storeDataToLocalStorage = useCallback(
+    (userData) => {
+      // Save user information to localStorage
+      const userInfo = {
+        uid: user?.uid,
+        gender: userData.gender || "",
+        age: userData.age || "",
+        division: userData.division || "",
+        status: userData.status || "",
+      };
+      localStorage.setItem("userInfo", JSON.stringify(userInfo));
+    },
+    [user]
+  );
+
   const handleSignIn = async () => {
     try {
       const { user } = await googleSignIn();
-      console.log("Signed in user:", user.uid);
 
       // Get user data from Firestore
       const userDoc = await getDoc(doc(db, "users", user.uid));
-      console.log("User document exists:", userDoc.exists());
 
       if (!userDoc.exists()) {
         router.push("/verify");
         return;
       }
-
       const userData = userDoc.data();
-      console.log("User status:", userData.status);
+      storeDataToLocalStorage(userDoc);
 
       // Check user status and redirect accordingly
       switch (userData.status) {
@@ -55,6 +69,17 @@ export default function Home() {
       throw error;
     }
   };
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      if (user) {
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        const userData = userDoc.data();
+        storeDataToLocalStorage(userData);
+      }
+    };
+    fetchUserData();
+  }, [router, storeDataToLocalStorage, user]);
 
   const features = [
     {
