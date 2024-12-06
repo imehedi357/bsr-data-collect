@@ -24,7 +24,7 @@ export default function Home() {
         uid: user?.uid,
         gender: userData.gender || "",
         age: userData.age || "",
-        division: userData.division || "",
+        district: userData.district || "",
         status: userData.status || "",
       };
       localStorage.setItem("userInfo", JSON.stringify(userInfo));

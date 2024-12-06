@@ -58,13 +58,14 @@ export default function FileUploader() {
 
   const uploadFiles = async () => {
     if (selectedFiles.length === 0) return;
-
+    let userInfo = localStorage.getItem("userInfo");
+    if (!userInfo) {
+      toast.error("User not found");
+      return;
+    }
+    userInfo = JSON.parse(userInfo);
     setUploading(true);
     try {
-      const age = 24;
-      const gender = "male";
-      const district = "Sylhet";
-
       const date = new Date();
       const day = date.getDate();
       const month = date.getMonth() + 1;
@@ -79,11 +80,11 @@ export default function FileUploader() {
         "$" +
         year +
         "-" +
-        age +
+        userInfo.age +
         "-" +
-        gender +
+        userInfo.gender +
         "-" +
-        district
+        userInfo.district
       }-${v4()}.wav`;
       const uploadPromises = selectedFiles.map(async (file) => {
         const storageRef = ref(storage, `recordings/${filename}`);
