@@ -1,7 +1,8 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
-import { storage } from "@/firebase/config";
+import { db, storage } from "@/firebase/config";
+import { doc, increment, updateDoc } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { motion } from "framer-motion";
 import { useRef, useState } from "react";
@@ -172,6 +173,13 @@ export default function AudioRecorder() {
               setUploading(false);
               setRecordingTime(0);
               uploadTaskRef.current = null;
+
+              // Increment totalUploads for the user
+              const userRef = doc(db, "users", user.uid);
+              await updateDoc(userRef, {
+                totalUploads: increment(1),
+              });
+
               resolve();
             } catch (error) {
               console.error("Error getting download URL:", error);

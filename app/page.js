@@ -26,6 +26,7 @@ export default function Home() {
         age: userData.age || "",
         district: userData.district || "",
         status: userData.status || "",
+        totalUploads: userData.totalUploads || 0
       };
       localStorage.setItem("userInfo", JSON.stringify(userInfo));
     },

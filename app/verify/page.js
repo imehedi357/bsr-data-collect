@@ -33,6 +33,7 @@ export default function VerifyPage() {
         status: "submitted",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        totalUploads: 0
       });
 
       toast.success("Verification form submitted successfully");

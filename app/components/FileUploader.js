@@ -1,8 +1,9 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
-import { storage } from "@/firebase/config";
+import { db, storage } from "@/firebase/config";
 import { Card, CardBody } from "@nextui-org/react";
+import { doc, increment, updateDoc } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -131,6 +132,12 @@ export default function FileUploader() {
 
       if (successfulUploads.length > 0) {
         toast.success("Files uploaded successfully");
+
+        // Increment totalUploads for the user
+        const userRef = doc(db, "users", user.uid);
+        await updateDoc(userRef, {
+          totalUploads: increment(successfulUploads.length),
+        });
       }
 
       setSelectedFiles([]);
