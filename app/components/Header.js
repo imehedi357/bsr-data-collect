@@ -54,6 +54,16 @@ export default function Header() {
     handleNavClick();
   };
 
+  const handleLibraryClick = (e) => {
+    e.preventDefault();
+    if (!user) {
+      toast.error("Please login to access the library feature");
+      return;
+    }
+    router.push("/library");
+    handleNavClick();
+  };
+
   const isActive = (path) => pathname === path;
 
   return (
@@ -122,6 +132,7 @@ export default function Header() {
                 </Link>
                 <Link
                   href="/library"
+                  onClick={handleLibraryClick}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 transform hover:scale-105 ${
                     isActive("/library")
                       ? "bg-gradient-to-r from-blue-600/20 to-purple-600/20 text-blue-600 dark:text-blue-400 shadow-lg"
