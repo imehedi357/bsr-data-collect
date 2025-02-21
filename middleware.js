@@ -12,5 +12,5 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ['/record/:path*', '/library/:path*'],
+  matcher: ['/record/:path*', '/library/:path*', '/transcribe/:path*'],
 };
