@@ -63,6 +63,15 @@ export default function Header() {
     router.push("/library");
     handleNavClick();
   };
+  const handleTranscribeClick = (e) => {
+    e.preventDefault();
+    if (!user) {
+      toast.error("Please login to access the library feature");
+      return;
+    }
+    router.push("/transcribe");
+    handleNavClick();
+  };
 
   const isActive = (path) => pathname === path;
 
@@ -140,6 +149,17 @@ export default function Header() {
                   }`}
                 >
                   Library
+                </Link>
+                <Link
+                  href="/library"
+                  onClick={handleTranscribeClick}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 transform hover:scale-105 ${
+                    isActive("/transcribe")
+                      ? "bg-gradient-to-r from-blue-600/20 to-purple-600/20 text-blue-600 dark:text-blue-400 shadow-lg"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-white/10"
+                  }`}
+                >
+                  Transcribe
                 </Link>
               </div>
             </motion.div>
@@ -232,6 +252,17 @@ export default function Header() {
                 }`}
               >
                 Library
+              </Link>
+              <Link
+                href="/transcribe"
+                onClick={handleNavClick}
+                className={`block px-4 py-2 text-sm font-medium transition-all duration-300 ${
+                  isActive("/transcribe")
+                    ? "bg-gradient-to-r from-blue-600/20 to-purple-600/20 text-blue-600 dark:text-blue-400"
+                    : "text-gray-700 dark:text-gray-300 hover:bg-white/10"
+                }`}
+              >
+                Transcribe
               </Link>
             </motion.div>
           )}
