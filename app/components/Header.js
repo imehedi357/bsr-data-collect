@@ -151,7 +151,7 @@ export default function Header() {
                   Library
                 </Link>
                 <Link
-                  href="/library"
+                  href="/transcribe"
                   onClick={handleTranscribeClick}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 transform hover:scale-105 ${
                     isActive("/transcribe")
