@@ -20,17 +20,33 @@ export default function TranscribePage() {
     const fetchTranscription = async () => {
       if (!user) return;
       try {
-        const docRef = doc(db, "datasets", "test");
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = JSON.parse(docSnap.data().data);
-          const nextTranscription = data.find(item => !item.transcribed);
-          if (nextTranscription) {
-            setTranscription(nextTranscription);
-            setEditedSentence(nextTranscription.sentence);
-          } else {
-            setTranscription(null);
+        const collections = ["test", "train", "validation"];
+        let nextTranscription = null;
+        let collectionNameFound = null;
+
+        for (const collectionName of collections) {
+          const docRef = doc(db, "datasets", collectionName);
+          const docSnap = await getDoc(docRef);
+
+          if (docSnap.exists()) {
+            const data = JSON.parse(docSnap.data().data);
+            const found = data.find((item) => !item.transcribed);
+
+            if (found) {
+              nextTranscription = found;
+              collectionNameFound = collectionName;
+              break;
+            }
           }
+        }
+
+        if (nextTranscription) {
+          setTranscription(nextTranscription);
+          setEditedSentence(nextTranscription.sentence);
+          console.log(`Transcription found in collection: ${collectionNameFound}`);
+        } else {
+          setTranscription(null);
+          console.log("No untranscribed items found in any collection.");
         }
       } catch (error) {
         console.error("Error fetching transcription:", error);
@@ -46,18 +62,42 @@ export default function TranscribePage() {
     if (!transcription) return;
     setSubmitting(true);
     try {
-      const docRef = doc(db, "datasets", "test");
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
+      const collections = ["test", "train", "validation"];
+      let collectionNameFound = null;
+      let docRefFound = null;
+
+      for (const collectionName of collections) {
+        const docRef = doc(db, "datasets", collectionName);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          const data = JSON.parse(docSnap.data().data);
+          const found = data.find((item) => item.audio === transcription.audio);
+
+          if (found) {
+            collectionNameFound = collectionName;
+            docRefFound = docRef;
+            break;
+          }
+        }
+      }
+
+      if (docRefFound) {
+        const docSnap = await getDoc(docRefFound);
         let data = JSON.parse(docSnap.data().data);
-        let updatedData = data.map(item =>
+        let updatedData = data.map((item) =>
           item.audio === transcription.audio
-            ? { ...item, sentence: editedSentence, transcribed: true, transcribed_by: userInfo.uid }
+            ? {
+                ...item,
+                sentence: editedSentence,
+                transcribed: true,
+                transcribed_by: userInfo.uid,
+              }
             : item
         );
-        await updateDoc(docRef, { data: JSON.stringify(updatedData) });
-        
-        const nextTranscription = updatedData.find(item => !item.transcribed);
+        await updateDoc(docRefFound, { data: JSON.stringify(updatedData) });
+
+        const nextTranscription = updatedData.find((item) => !item.transcribed);
         if (nextTranscription) {
           setTranscription(nextTranscription);
           setEditedSentence(nextTranscription.sentence);
