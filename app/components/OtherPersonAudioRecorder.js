@@ -290,7 +290,7 @@ export default function OtherPersonAudioRecorder() {
                 <option value="Chattogram">Chattogram</option>
                 <option value="Chuadanga">Chuadanga</option>
                 <option value="Cumilla">Cumilla</option>
-                <option value="Cox's Bazar">Cox's Bazar</option>
+                <option value="Cox&apos;s Bazar">Cox&apos;s Bazar</option>
                 <option value="Dhaka">Dhaka</option>
                 <option value="Dinajpur">Dinajpur</option>
                 <option value="Faridpur">Faridpur</option>
