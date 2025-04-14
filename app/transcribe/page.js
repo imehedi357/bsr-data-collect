@@ -134,7 +134,7 @@ export default function TranscribePage() {
             </audio>
 
             <textarea
-              className="w-full p-2 bg-gray-900 text-white rounded-lg border border-gray-700"
+              className="w-full p-2 bg-gray-900 text-white rounded-lg border border-gray-700 h-min-auto"
               value={editedSentence}
               onChange={(e) => setEditedSentence(e.target.value)}
             />
