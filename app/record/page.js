@@ -3,7 +3,7 @@
 import { useAuth } from "@/context/AuthContext";
 import { db, storage } from "@/firebase/config";
 import { useStatusCheck } from "@/hooks/useStatusCheck";
-import { Card, CardBody } from "@nextui-org/react";
+import { Card, CardBody, Tab, Tabs } from "@nextui-org/react";
 import { addDoc, collection } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { motion } from "framer-motion";
@@ -12,9 +12,12 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import AudioRecorder from "../components/AudioRecorder";
 import FileUploader from "../components/FileUploader";
+import OtherPersonAudioRecorder from "../components/OtherPersonAudioRecorder";
+import { FaMicrophone, FaUsers } from "react-icons/fa";
 
 export default function RecordPage() {
   const router = useRouter();
+  const [activeTab, setActiveTab] = useState("personal");
   const [recording, setRecording] = useState(false);
   const [paused, setPaused] = useState(false);
   const [audioURL, setAudioURL] = useState("");
@@ -138,14 +141,58 @@ export default function RecordPage() {
           animate={{ opacity: 1, y: 0 }}
           className="max-w-4xl mx-auto"
         >
-          <Card className="mb-8 overflow-visible">
-            <CardBody className="p-6 flex flex-col items-center justify-center">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-                Record Audio
-              </h2>
-              <AudioRecorder />
-            </CardBody>
-          </Card>
+          <Tabs 
+            selectedKey={activeTab} 
+            onSelectionChange={setActiveTab}
+            className="mb-8"
+            variant="underlined"
+            color="success"
+            aria-label="Recording options"
+            classNames={{
+              base: "flex flex-col items-center",
+              tabList: "gap-6 relative rounded-none p-0 border-b border-divider flex justify-center w-full",
+              tab: "px-6 py-3 text-md font-medium",
+              cursor: "w-full bg-gradient-to-r from-green-500 to-teal-500",
+              panel: "py-0 mt-6 w-full"
+            }}
+          >
+            <Tab 
+              key="personal" 
+              title={
+                <div className="flex items-center space-x-2">
+                  <FaMicrophone className="w-4 h-4" />
+                  <span>Personal</span>
+                </div>
+              }
+            >
+              <Card className="mb-8 overflow-visible mt-6">
+                <CardBody className="p-6 flex flex-col items-center justify-center">
+                  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+                    Record Your Audio
+                  </h2>
+                  <AudioRecorder />
+                </CardBody>
+              </Card>
+            </Tab>
+            <Tab 
+              key="other" 
+              title={
+                <div className="flex items-center space-x-2">
+                  <FaUsers className="w-4 h-4" />
+                  <span>Other Person</span>
+                </div>
+              }
+            >
+              <Card className="mb-8 overflow-visible mt-6">
+                <CardBody className="p-6 flex flex-col items-center justify-center">
+                  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+                    Record for Someone Else
+                  </h2>
+                  <OtherPersonAudioRecorder />
+                </CardBody>
+              </Card>
+            </Tab>
+          </Tabs>
 
           <div className="relative flex items-center justify-center my-8">
             <div className="absolute inset-0 flex items-center">
